@@ -66,6 +66,19 @@ public class Ticket {
         this.updatedAt = Instant.now();
     }
 
+        public void changeStatus(TicketStatus next) {
+        if (!this.status.canMoveTo(next)) {
+            throw new InvalidStatusTransitionException(this.status, next);
+        }
+        this.status = next;
+        this.updatedAt = Instant.now();
+    }
+
+    public void assignTo(User agent) {
+        this.assignee = agent;
+        this.updatedAt = Instant.now();
+    }
+
     public Long getId() { return id; }
     public String getTitle() { return title; }
     public String getDescription() { return description; }
