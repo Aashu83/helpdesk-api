@@ -5,9 +5,12 @@ import com.helpdesk.helpdesk_api.ticket.dto.ChangeStatusRequest;
 import com.helpdesk.helpdesk_api.ticket.dto.CreateTicketRequest;
 import com.helpdesk.helpdesk_api.ticket.dto.HistoryResponse;
 import com.helpdesk.helpdesk_api.ticket.dto.TicketResponse;
+import com.helpdesk.helpdesk_api.ticket.dto.TicketSummaryResponse;
+import com.helpdesk.helpdesk_api.common.PageResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.net.URI;
 import java.util.List;
@@ -48,5 +51,16 @@ public class TicketController {
     @GetMapping("/{id}/history")
     public List<HistoryResponse> history(@PathVariable Long id) {
         return ticketService.history(id);
+    }
+
+        @GetMapping
+    public PageResponse<TicketSummaryResponse> list(
+            @RequestParam(required = false) TicketStatus status,
+            @RequestParam(required = false) TicketPriority priority,
+            @RequestParam(required = false) Long assigneeId,
+            @RequestParam(required = false) Long customerId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ticketService.list(status, priority, assigneeId, customerId, page, size);
     }
 }

@@ -7,6 +7,11 @@ import com.helpdesk.helpdesk_api.user.User;
 import com.helpdesk.helpdesk_api.user.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.helpdesk.helpdesk_api.common.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -90,5 +95,23 @@ public class TicketService {
     private User findUser(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User " + id + " not found"));
+    }
+
+        @Transactional(readOnly = true)
+    public PageResponse<TicketSummaryResponse> list(TicketStatus status,
+                                                    TicketPriority priority,
+                                                    Long assigneeId,
+                                                    Long customerId,
+                                                    int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);     // cap at 100 rows per request
+
+        Pageable pageable = PageRequest.of(safePage, safeSize,
+                Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by("id")));
+
+        Page<Ticket> result = ticketRepository.findAll(
+                TicketSpecifications.filter(status, priority, assigneeId, customerId), pageable);
+
+        return PageResponse.from(result.map(TicketSummaryResponse::from));
     }
 }
