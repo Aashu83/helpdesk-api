@@ -2,7 +2,6 @@ package com.helpdesk.helpdesk_api.common;
 
 import com.helpdesk.helpdesk_api.ticket.InvalidStatusTransitionException;
 import com.helpdesk.helpdesk_api.user.EmailAlreadyExistsException;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -16,10 +15,10 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler({EmailAlreadyExistsException.class, DataIntegrityViolationException.class})
-    public ProblemDetail handleConflict(Exception ex) {
+        @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ProblemDetail handleConflict(EmailAlreadyExistsException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT, "Email already registered");
+                HttpStatus.CONFLICT, ex.getMessage());
         problem.setTitle("Conflict");
         return problem;
     }

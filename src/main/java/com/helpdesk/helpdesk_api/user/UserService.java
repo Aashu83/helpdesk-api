@@ -1,6 +1,8 @@
 package com.helpdesk.helpdesk_api.user;
 
 import com.helpdesk.helpdesk_api.user.dto.RegisterRequest;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +32,10 @@ public class UserService {
                 passwordEncoder.encode(request.password()),
                 Role.CUSTOMER            // never taken from the request
         );
-        return userRepository.save(user);
+                try {
+            return userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new EmailAlreadyExistsException();   // lost the race: the UNIQUE constraint caught it
+        }
     }
 }

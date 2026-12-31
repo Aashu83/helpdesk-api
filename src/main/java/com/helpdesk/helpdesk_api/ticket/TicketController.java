@@ -10,6 +10,7 @@ import com.helpdesk.helpdesk_api.ticket.dto.TicketSummaryResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
 
 
 import java.net.URI;
@@ -62,5 +63,11 @@ public class TicketController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ticketService.list(status, priority, assigneeId, customerId, page, size);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        ticketService.delete(id);
     }
 }

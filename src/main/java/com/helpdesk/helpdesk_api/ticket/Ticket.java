@@ -73,7 +73,11 @@ public class Ticket {
         this.status = next;
         this.updatedAt = Instant.now();
     }
-
+         public void softDelete() {
+        Instant now = Instant.now();
+        this.deletedAt = now;
+        this.updatedAt = now;
+    }
     public void assignTo(User agent) {
         this.assignee = agent;
         this.updatedAt = Instant.now();

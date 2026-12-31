@@ -67,6 +67,11 @@ public class TicketService {
         historyRepository.save(new TicketStatusHistory(ticket, old, TicketStatus.ASSIGNED, actor));
         return TicketResponse.from(ticket);
     }
+        @Transactional
+    public void delete(Long id) {
+        Ticket ticket = findTicket(id);
+        ticket.softDelete();      // dirty checking writes the UPDATE; no delete statement runs
+    }
 
     @Transactional
     public TicketResponse changeStatus(Long ticketId, ChangeStatusRequest request) {
@@ -113,5 +118,7 @@ public class TicketService {
                 TicketSpecifications.filter(status, priority, assigneeId, customerId), pageable);
 
         return PageResponse.from(result.map(TicketSummaryResponse::from));
+
+        
     }
 }
